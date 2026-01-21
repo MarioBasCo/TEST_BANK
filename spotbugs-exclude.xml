@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <Match>
+        <Package name="~com\.bank\.microservice\.payment\.infrastructure\.input\.rest\..*" />
+    </Match>
+
+    <Match>
+        <Class name="~.*MapperImpl" />
+    </Match>
+
+    <Match>
+        <Class name="~.*\.*Generated" />
+    </Match>
+
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2" />
+    </Match>
+</FindBugsFilter>

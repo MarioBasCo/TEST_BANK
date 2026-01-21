@@ -1,0 +1,28 @@
+services:
+  payment-app:
+    build: .
+    container_name: payment_app_container
+    ports:
+      - "8080:8080"
+    depends_on:
+      - payment-db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://payment-db:5432/payment_db
+      - SPRING_DATASOURCE_USERNAME=bank_user
+      - SPRING_DATASOURCE_PASSWORD=bank_password
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+
+  payment-db:
+    image: postgres:15-alpine
+    container_name: payment_postgres_container
+    environment:
+      - POSTGRES_USER=bank_user
+      - POSTGRES_PASSWORD=bank_password
+      - POSTGRES_DB=payment_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

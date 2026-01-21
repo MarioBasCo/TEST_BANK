@@ -1,0 +1,150 @@
+openapi: 3.0.3
+info:
+  title: Payment Initiation API
+  version: 1.0.0
+  description: API que reemplaza servicio SOAP Legado de Payment.
+paths:
+  /payment-initiation/payment-orders:
+    post:
+      summary: Initiate a payment order
+      operationId: initiatePaymentOrder
+      tags:
+        - Payment Order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentOrderInitiation'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrderCreationResponse'
+
+  /payment-initiation/payment-orders/{id}:
+    get:
+      summary: Retrieve the payment order
+      operationId: retrievePaymentOrder
+      tags:
+        - Payment Order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "PO-0001"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrderDetails'
+
+  /payment-initiation/payment-orders/{id}/status:
+    get:
+      summary: Retrieve Payment Order Status
+      operationId: retrievePaymentOrderStatus
+      tags:
+        - Payment Order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "PO-0001"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentStatusReport'
+
+components:
+  schemas:
+    AccountIban:
+      type: object
+      required:
+        - iban
+      properties:
+        iban:
+          type: string
+          example: "EC12DEBTOR"
+
+    Amount:
+      type: object
+      required:
+        - amount
+        - currency
+      properties:
+        amount:
+          type: number
+          format: double
+          example: 150.75
+        currency:
+          type: string
+          example: "USD"
+
+    PaymentOrderInitiation:
+      type: object
+      required:
+        - externalReference
+        - debtorAccount
+        - creditorAccount
+        - instructedAmount
+        - requestedExecutionDate
+      properties:
+        externalReference:
+          type: string
+          example: "EXT-1"
+        debtorAccount:
+          $ref: '#/components/schemas/AccountIban'
+        creditorAccount:
+          $ref: '#/components/schemas/AccountIban'
+        instructedAmount:
+          $ref: '#/components/schemas/Amount'
+        remittanceInformation:
+          type: string
+          example: "Factura 001-123"
+        requestedExecutionDate:
+          type: string
+          format: date
+          example: "2025-10-31"
+
+    PaymentOrderCreationResponse:
+      type: object
+      properties:
+        paymentOrderId:
+          type: string
+          example: "PO-0001"
+        status:
+          type: string
+          example: "INITIATED"
+
+    PaymentStatusReport:
+      type: object
+      properties:
+        paymentOrderId:
+          type: string
+          example: "PO-0001"
+        status:
+          type: string
+          example: "PENDING"
+
+    PaymentOrderDetails:
+      allOf:
+        - $ref: '#/components/schemas/PaymentOrderInitiation'
+        - type: object
+          properties:
+            paymentOrderId:
+              type: string
+              example: "PO-0001"
+            status:
+              type: string
+              example: "INITIATED"
